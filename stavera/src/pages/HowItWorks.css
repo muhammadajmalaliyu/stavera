@@ -1,0 +1,95 @@
+.hiw-page { padding-top: 70px; }
+
+.hiw-hero {
+  background: linear-gradient(135deg, var(--black) 0%, #1a1060 100%);
+  padding: 80px 5vw 60px; text-align: center;
+}
+.hiw-hero-inner { max-width: 680px; margin: 0 auto; }
+.hiw-label { font-size: 12px; font-weight: 700; letter-spacing: 2px; text-transform: uppercase; color: var(--yellow); margin-bottom: 14px; }
+.hiw-hero h1 { font-size: clamp(38px,5vw,60px); font-weight: 800; color: white; letter-spacing: -2px; margin-bottom: 16px; }
+.hiw-hero p { font-size: 17px; color: rgba(255,255,255,0.65); line-height: 1.7; margin-bottom: 36px; }
+
+.hiw-tabs { display: inline-flex; background: rgba(255,255,255,0.08); border-radius: 12px; padding: 5px; gap: 4px; }
+.hiw-tabs button {
+  padding: 11px 28px; border: none; border-radius: 9px; font-family: var(--font);
+  font-size: 14px; font-weight: 700; color: rgba(255,255,255,0.55); background: transparent; transition: all 0.2s;
+}
+.hiw-tabs button.active { background: white; color: var(--black); }
+
+/* STEPS */
+.hiw-steps-section { padding: 80px 5vw; background: var(--gray-100); }
+.hiw-steps-grid { display: grid; grid-template-columns: repeat(3,1fr); gap: 20px; margin-bottom: 48px; }
+.hiw-step-card {
+  background: white; border-radius: var(--radius-lg); padding: 28px 24px;
+  border: 2px solid var(--gray-200); position: relative; transition: all 0.2s;
+}
+.hiw-step-card:hover { border-color: var(--indigo); transform: translateY(-3px); box-shadow: var(--shadow-lg); }
+.hiw-step-card[data-tab="worker"]:hover { border-color: var(--coral); }
+.hiw-step-top { display: flex; align-items: center; gap: 14px; margin-bottom: 16px; }
+.hiw-step-badge {
+  width: 36px; height: 36px; border-radius: 50%; display: flex; align-items: center; justify-content: center;
+  font-size: 12px; font-weight: 800; flex-shrink: 0;
+}
+.hiw-step-badge[data-tab="employer"] { background: var(--indigo-light); color: var(--indigo); }
+.hiw-step-badge[data-tab="worker"] { background: #FFF0F0; color: var(--coral); }
+.hiw-step-icon { font-size: 28px; }
+.hiw-step-card h3 { font-size: 16px; font-weight: 700; margin-bottom: 8px; }
+.hiw-step-desc { font-size: 13px; color: var(--gray-600); line-height: 1.6; margin-bottom: 12px; }
+.hiw-step-detail {
+  font-size: 12px; color: var(--gray-400); line-height: 1.7;
+  padding-top: 12px; border-top: 1px solid var(--gray-200);
+}
+
+.hiw-cta-row { text-align: center; }
+.cta-btn-indigo {
+  display: inline-flex; align-items: center; background: var(--indigo); color: white;
+  padding: 14px 32px; border-radius: 12px; font-size: 15px; font-weight: 700;
+  text-decoration: none; transition: all 0.2s;
+}
+.cta-btn-indigo:hover { background: var(--indigo-dark); transform: translateY(-2px); box-shadow: 0 8px 24px rgba(79,70,229,0.3); }
+.cta-btn-coral {
+  display: inline-flex; align-items: center; background: var(--coral); color: white;
+  padding: 14px 32px; border-radius: 12px; font-size: 15px; font-weight: 700;
+  text-decoration: none; transition: all 0.2s;
+}
+.cta-btn-coral:hover { background: var(--coral-dark); transform: translateY(-2px); box-shadow: 0 8px 24px rgba(255,77,77,0.3); }
+
+/* TRUST */
+.hiw-trust { padding: 90px 5vw; background: white; }
+.hiw-trust-inner { max-width: 960px; margin: 0 auto; }
+.hiw-trust h2 { font-size: 36px; font-weight: 800; letter-spacing: -1px; margin-bottom: 48px; text-align: center; }
+.trust-grid { display: grid; grid-template-columns: repeat(3,1fr); gap: 20px; }
+.trust-tile {
+  background: var(--gray-100); border-radius: var(--radius-lg); padding: 28px 24px;
+  text-align: center; transition: transform 0.2s;
+}
+.trust-tile:hover { transform: translateY(-3px); }
+.trust-tile-icon { font-size: 36px; display: block; margin-bottom: 14px; }
+.trust-tile strong { display: block; font-size: 15px; font-weight: 700; margin-bottom: 6px; }
+.trust-tile p { font-size: 13px; color: var(--gray-600); line-height: 1.5; }
+
+/* FAQ */
+.hiw-faq { padding: 90px 5vw; background: var(--gray-100); }
+.faq-label { font-size: 12px; font-weight: 700; letter-spacing: 2px; text-transform: uppercase; color: var(--indigo); margin-bottom: 12px; }
+.hiw-faq h2 { font-size: 36px; font-weight: 800; letter-spacing: -1px; margin-bottom: 36px; }
+.faq-list { max-width: 760px; display: flex; flex-direction: column; gap: 10px; }
+.faq-item { background: white; border-radius: var(--radius); border: 2px solid var(--gray-200); overflow: hidden; transition: border-color 0.2s; }
+.faq-item.open { border-color: var(--indigo); }
+.faq-q {
+  width: 100%; padding: 18px 20px; background: none; border: none; text-align: left;
+  font-family: var(--font); font-size: 15px; font-weight: 600; color: var(--black);
+  display: flex; justify-content: space-between; align-items: center; gap: 16px;
+}
+.faq-q:hover { background: var(--gray-100); }
+.faq-chevron { font-size: 11px; color: var(--indigo); flex-shrink: 0; }
+.faq-a { padding: 0 20px 18px; font-size: 14px; color: var(--gray-600); line-height: 1.7; }
+
+@media (max-width: 900px) {
+  .hiw-steps-grid { grid-template-columns: repeat(2,1fr); }
+  .trust-grid { grid-template-columns: repeat(2,1fr); }
+}
+@media (max-width: 540px) {
+  .hiw-steps-grid { grid-template-columns: 1fr; }
+  .trust-grid { grid-template-columns: 1fr; }
+  .hiw-tabs button { padding: 10px 16px; font-size: 13px; }
+}
