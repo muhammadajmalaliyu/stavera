@@ -10,7 +10,6 @@ export default function Navbar() {
   const location = useLocation()
   const navigate = useNavigate()
   const { user, logout } = useAuth()
-  const location = useLocation()
 
   // If user was redirected here because they tried a protected route
   useEffect(() => {
