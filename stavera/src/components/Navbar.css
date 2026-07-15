@@ -142,3 +142,42 @@
   .btn-ghost { display: none; }
   .form-row { grid-template-columns: 1fr; }
 }
+
+/* Mobile logged-in user menu */
+.mobile-divider {
+  height: 1px; background: var(--gray-200);
+  margin: 8px 0; list-style: none;
+}
+.mobile-dashboard-link {
+  display: block; padding: 12px 16px;
+  color: var(--indigo) !important; font-weight: 700 !important;
+  font-size: 15px !important; background: var(--indigo-light) !important;
+  border-radius: 10px;
+}
+.mobile-logout-btn {
+  display: block; width: 100%; padding: 12px 16px;
+  background: #FFF0F0; color: var(--coral); border: none;
+  border-radius: 10px; font-family: var(--font); font-size: 15px;
+  font-weight: 700; cursor: pointer; text-align: left;
+  transition: all 0.2s;
+}
+.mobile-logout-btn:hover { background: #FEE2E2; }
+.mobile-signin-btn {
+  display: block; width: 100%; padding: 12px 16px;
+  background: var(--gray-100); color: var(--black); border: none;
+  border-radius: 10px; font-family: var(--font); font-size: 15px;
+  font-weight: 700; cursor: pointer; text-align: left;
+}
+.mobile-register-btn {
+  display: block; width: 100%; padding: 12px 16px;
+  background: var(--indigo); color: white; border: none;
+  border-radius: 10px; font-family: var(--font); font-size: 15px;
+  font-weight: 700; cursor: pointer; text-align: left; margin-top: 6px;
+}
+
+/* Mobile user info in topbar */
+@media (max-width: 768px) {
+  .nav-user-info { display: none; }
+  .nav-user { gap: 6px; }
+  .logout-btn { display: none; }
+}

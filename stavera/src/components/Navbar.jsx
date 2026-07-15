@@ -10,7 +10,7 @@ export default function Navbar() {
   const location = useLocation()
   const navigate = useNavigate()
   const { user, logout } = useAuth()
-
+  const location = useLocation()
 
   // If user was redirected here because they tried a protected route
   useEffect(() => {
@@ -47,6 +47,20 @@ export default function Navbar() {
           <li><Link to="/employers" className={location.pathname === '/employers' ? 'active' : ''}>For Employers</Link></li>
           <li><Link to="/workers" className={location.pathname === '/workers' ? 'active' : ''}>For Workers</Link></li>
           <li><Link to="/payments" className={location.pathname === '/payments' ? 'active' : ''}>Pricing</Link></li>
+          {user && (
+            <>
+              <li className="mobile-divider" />
+              <li><Link to="/dashboard" className="mobile-dashboard-link">📊 My Dashboard</Link></li>
+              <li><button className="mobile-logout-btn" onClick={handleLogout}>🚪 Sign Out</button></li>
+            </>
+          )}
+          {!user && (
+            <>
+              <li className="mobile-divider" />
+              <li><button className="mobile-signin-btn" onClick={() => { setMenuOpen(false); setModal('login') }}>Sign In</button></li>
+              <li><button className="mobile-register-btn" onClick={() => { setMenuOpen(false); setModal('register') }}>Get Started</button></li>
+            </>
+          )}
         </ul>
 
         <div className="nav-actions">
