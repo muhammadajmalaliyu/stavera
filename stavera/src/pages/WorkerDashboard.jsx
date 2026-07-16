@@ -14,16 +14,14 @@ const COURSES = [
   { id:'driving', icon:'🚗', title:'Safe Driving Practices', desc:'Defensive driving and passenger safety', duration:'40 mins', badge:'Safe Driver' },
 ]
 
-const SAMPLE_JOBS = [
-  { id:'j1', title:'Full-time Nanny', employer:'Mrs. Adeyemi', loc:'Surulere, Lagos', pay:'₦35,000/mo', posted:'2 hrs ago', match:95 },
-  { id:'j2', title:'Cook & Housekeeper', employer:'Alhaji Musa', loc:'Wuse, Abuja', pay:'₦30,000/mo', posted:'5 hrs ago', match:88 },
-  { id:'j3', title:'Nanny (Live-in)', employer:'Dr. Okonkwo', loc:'GRA, PH', pay:'₦40,000/mo', posted:'1 day ago', match:82 },
-]
+// Jobs fetched from real backend
 
 export default function WorkerDashboard() {
   const { user, token, logout } = useAuth()
   const [activeTab, setActiveTab] = useState('overview')
-  const [applied, setApplied] = useState([])
+  const [jobs, setJobs] = useState([])
+  const [myApplications, setMyApplications] = useState([])
+  const [jobsLoading, setJobsLoading] = useState(false)
 
   // Profile
   const [bio, setBio] = useState(user?.bio || '')
@@ -39,12 +37,53 @@ export default function WorkerDashboard() {
 
   const initials = user?.fullName?.split(' ').map(n => n[0]).join('').toUpperCase().slice(0,2)
 
-  // Fetch training on mount
+  // Fetch training and jobs on mount
   useEffect(() => {
-    if (token && !trainingFetched) {
+    if (token) {
       fetchTraining()
+      fetchJobs()
+      fetchMyApplications()
     }
   }, [token])
+
+  const fetchJobs = async () => {
+    setJobsLoading(true)
+    try {
+      const res = await fetch(`${API}/jobs?limit=10`, {
+        headers: { Authorization: `Bearer ${token}` }
+      })
+      const data = await res.json()
+      if (data.success) setJobs(data.jobs || [])
+    } catch {}
+    setJobsLoading(false)
+  }
+
+  const fetchMyApplications = async () => {
+    try {
+      const res = await fetch(`${API}/jobs/worker/my-applications`, {
+        headers: { Authorization: `Bearer ${token}` }
+      })
+      const data = await res.json()
+      if (data.success) setMyApplications(data.applications || [])
+    } catch {}
+  }
+
+  const applyToJob = async (jobId) => {
+    try {
+      const res = await fetch(`${API}/jobs/${jobId}/apply`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${token}` },
+        body: JSON.stringify({ message: `${user.fullName} is interested in this position.` })
+      })
+      const data = await res.json()
+      if (data.success) {
+        fetchMyApplications()
+        fetchJobs()
+      }
+    } catch {}
+  }
+
+  const hasApplied = (jobId) => myApplications.some(a => a.job?._id === jobId)
 
   const fetchTraining = async () => {
     try {
@@ -158,8 +197,8 @@ export default function WorkerDashboard() {
             <div className="wd-stats">
               {[
                 { icon:'👁️', label:'Profile Views', value:'—', color:'#4F46E5' },
-                { icon:'💼', label:'Job Matches', value: SAMPLE_JOBS.length, color:'#10B981' },
-                { icon:'📋', label:'Applications', value: applied.length, color:'#F59E0B' },
+                { icon:'💼', label:'Job Matches', value: jobs.length, color:'#10B981' },
+                { icon:'📋', label:'Applications', value: myApplications.length, color:'#F59E0B' },
                 { icon:'🎓', label:'Badges Earned', value: completedCourses.length, color:'#FF4D4D' },
               ].map(s => (
                 <div key={s.label} className="wd-stat" style={{'--sc': s.color}}>
@@ -205,17 +244,24 @@ export default function WorkerDashboard() {
                 <h3>🔥 Latest job matches</h3>
                 <button onClick={() => setActiveTab('jobs')}>See all →</button>
               </div>
-              {SAMPLE_JOBS.slice(0,2).map(job => (
-                <div key={job.id} className="wd-job-card">
+              {jobsLoading ? (
+                <p style={{color:'var(--gray-400)',fontSize:14,padding:'12px 0'}}>Loading job matches...</p>
+              ) : jobs.length === 0 ? (
+                <p style={{color:'var(--gray-400)',fontSize:14,padding:'12px 0'}}>No job postings yet. Check back soon!</p>
+              ) : jobs.slice(0,2).map(job => (
+                <div key={job._id} className="wd-job-card">
                   <div className="wd-job-info">
                     <strong>{job.title}</strong>
-                    <span>{job.employer} · {job.loc}</span>
-                    <span className="wd-job-pay">{job.pay}</span>
+                    <span>{job.employer?.fullName || job.employer?.organisationName || 'Employer'} · {job.location?.state}</span>
+                    <span className="wd-job-pay">{job.salaryMin || job.salaryMax ? `₦${(job.salaryMax||job.salaryMin).toLocaleString()}/mo` : 'Salary negotiable'}</span>
                   </div>
                   <div className="wd-job-right">
-                    <span className="wd-match">{job.match}% match</span>
-                    <button className={`wd-apply-btn ${applied.includes(job.id) ? 'applied' : ''}`} onClick={() => setApplied(p => p.includes(job.id) ? p : [...p, job.id])}>
-                      {applied.includes(job.id) ? '✓ Applied' : 'Apply'}
+                    <span className="wd-match">{job.role === user?.primarySkill ? '95%' : '80%'} match</span>
+                    <button
+                      className={`wd-apply-btn ${hasApplied(job._id) ? 'applied' : ''}`}
+                      onClick={() => !hasApplied(job._id) && applyToJob(job._id)}
+                    >
+                      {hasApplied(job._id) ? '✓ Applied' : 'Apply'}
                     </button>
                   </div>
                 </div>
@@ -295,18 +341,30 @@ export default function WorkerDashboard() {
             <h2>💼 Your Job Matches</h2>
             <p className="wd-tab-sub">Jobs matched to your skill, location, and availability.</p>
             <div className="wd-jobs-list">
-              {SAMPLE_JOBS.map(job => (
-                <div key={job.id} className="wd-job-card-full">
+              {jobsLoading ? (
+                <div style={{textAlign:'center',padding:40,color:'var(--gray-400)'}}>Loading available jobs...</div>
+              ) : jobs.length === 0 ? (
+                <div className="wd-empty">
+                  <span>📭</span>
+                  <h3>No jobs posted yet</h3>
+                  <p>Employers haven't posted any jobs yet. Check back soon or make sure your profile is complete so you get notified first!</p>
+                </div>
+              ) : jobs.map(job => (
+                <div key={job._id} className="wd-job-card-full">
                   <div className="wd-job-match-bar">
-                    <span className="wd-match-badge">{job.match}% match</span>
-                    <span className="wd-job-posted">{job.posted}</span>
+                    <span className="wd-match-badge">{job.role === user?.primarySkill ? '95%' : '80%'} match</span>
+                    <span className="wd-job-posted">{new Date(job.createdAt).toLocaleDateString()}</span>
                   </div>
                   <h3>{job.title}</h3>
-                  <p className="wd-job-employer">{job.employer}</p>
-                  <p className="wd-job-location">📍 {job.loc}</p>
-                  <p className="wd-job-salary">{job.pay}</p>
-                  <button className={`wd-apply-btn-full ${applied.includes(job.id) ? 'applied' : ''}`} onClick={() => setApplied(p => p.includes(job.id) ? p : [...p, job.id])}>
-                    {applied.includes(job.id) ? '✓ Application Sent' : 'Apply for this Job'}
+                  <p className="wd-job-employer">{job.employer?.fullName || job.employer?.organisationName || 'Employer'}</p>
+                  <p className="wd-job-location">📍 {[job.location?.city, job.location?.state].filter(Boolean).join(', ')}</p>
+                  <p className="wd-job-salary">{job.salaryMax ? `₦${job.salaryMax.toLocaleString()}/mo` : 'Salary negotiable'}</p>
+                  {job.description && <p style={{fontSize:13,color:'var(--gray-600)',marginBottom:14,lineHeight:1.6}}>{job.description}</p>}
+                  <button
+                    className={`wd-apply-btn-full ${hasApplied(job._id) ? 'applied' : ''}`}
+                    onClick={() => !hasApplied(job._id) && applyToJob(job._id)}
+                  >
+                    {hasApplied(job._id) ? '✓ Application Sent' : 'Apply for this Job'}
                   </button>
                 </div>
               ))}
@@ -319,7 +377,7 @@ export default function WorkerDashboard() {
           <div className="wd-content fade-up">
             <h2>📋 My Applications</h2>
             <p className="wd-tab-sub">Track the status of jobs you have applied to.</p>
-            {applied.length === 0 ? (
+            {myApplications.length === 0 ? (
               <div className="wd-empty">
                 <span>📭</span>
                 <h3>No applications yet</h3>
@@ -328,14 +386,19 @@ export default function WorkerDashboard() {
               </div>
             ) : (
               <div className="wd-apps-list">
-                {SAMPLE_JOBS.filter(j => applied.includes(j.id)).map(job => (
-                  <div key={job.id} className="wd-app-card">
+                {myApplications.map((app, i) => (
+                  <div key={i} className="wd-app-card">
                     <div className="wd-app-info">
-                      <strong>{job.title}</strong>
-                      <span>{job.employer} · {job.loc}</span>
-                      <span>{job.pay}</span>
+                      <strong>{app.job?.title || 'Job Position'}</strong>
+                      <span>{app.job?.employer?.fullName || 'Employer'} · {app.job?.location?.state}</span>
+                      <span>{app.job?.salaryMax ? `₦${app.job.salaryMax.toLocaleString()}/mo` : 'Salary negotiable'}</span>
                     </div>
-                    <span className="wd-app-status pending">⏳ Under Review</span>
+                    <span className={`wd-app-status ${app.application?.status || 'pending'}`}>
+                      {app.application?.status === 'hired' ? '🎉 Hired!' :
+                       app.application?.status === 'shortlisted' ? '⭐ Shortlisted' :
+                       app.application?.status === 'rejected' ? '❌ Not Selected' :
+                       '⏳ Under Review'}
+                    </span>
                   </div>
                 ))}
               </div>

@@ -24,7 +24,7 @@ const PLANS = [
   {
     id: 'premium',
     name: 'Premium Employer',
-    price: 5000,
+    price: 10000,
     period: 'per month',
     color: '#4F46E5',
     accent: '#FFD23F',
@@ -40,14 +40,14 @@ const PLANS = [
       'Advanced filters & search',
     ],
     cta: 'Start Premium',
-    paystackAmount: 500000, // kobo
+    paystackAmount: 1000000, // kobo
   },
   {
     id: 'corporate',
     name: 'Corporate Plan',
-    price: 45000,
+    price: 40000,
     period: 'per month',
-    color: '#0D0D0D',
+    color: '#bdbaba',
     accent: '#FFD23F',
     icon: '🏢',
     desc: 'For companies with ongoing staffing needs',
@@ -61,14 +61,14 @@ const PLANS = [
       'Monthly staffing reports',
     ],
     cta: 'Get Corporate',
-    paystackAmount: 4500000,
+    paystackAmount: 4000000,
   },
 ]
 
 const WORKER_BADGE = {
   name: 'Worker Premium Badge',
-  price: 2000,
-  paystackAmount: 200000,
+  price: 5000,
+  paystackAmount: 500000,
   icon: '🎓',
   color: '#FF4D4D',
   perks: [

@@ -12,6 +12,7 @@ const SIDEBAR_ITEMS = [
   { id: 'employers', label: 'Employers', icon: '🏢' },
   { id: 'jobs', label: 'Jobs', icon: '📋' },
   { id: 'payments', label: 'Payments', icon: '💳' },
+  { id: 'requests', label: 'Staff Requests', icon: '📩' },
   { id: 'disputes', label: 'Disputes', icon: '⚖️' },
   { id: 'settings', label: 'Settings', icon: '⚙️' },
 ]
@@ -128,6 +129,7 @@ export default function Admin() {
           {activeTab === 'employers' && <EmployersTab token={token} showToast={showToast} search={employerSearch} setSearch={setEmployerSearch} apiAction={apiAction} />}
           {activeTab === 'jobs' && <JobsTab token={token} showToast={showToast} apiAction={apiAction} />}
           {activeTab === 'payments' && <PaymentsTab />}
+          {activeTab === 'requests' && <RequestsTab token={token} showToast={showToast} apiAction={apiAction} />}
           {activeTab === 'disputes' && <DisputesTab />}
           {activeTab === 'settings' && <SettingsTab showToast={showToast} />}
         </div>
@@ -189,6 +191,28 @@ function OverviewTab({ token, showToast, setActiveTab, apiAction }) {
             <p>Employers have posted jobs and are waiting for worker matches. Review and assist with placements.</p>
           </div>
           <button onClick={() => setActiveTab('jobs')} style={{background:'var(--indigo)',color:'white'}}>View Jobs →</button>
+        </div>
+      )}
+
+      {stats.pendingApplications > 0 && (
+        <div className="admin-alert" style={{background:'#F0FDF4',borderColor:'#DCFCE7'}}>
+          <span>🙋</span>
+          <div>
+            <strong>{stats.pendingApplications} worker application{stats.pendingApplications !== 1 ? 's' : ''} pending review</strong>
+            <p>Workers have applied to employer job postings. Review applications and help coordinate placements.</p>
+          </div>
+          <button onClick={() => setActiveTab('jobs')} style={{background:'#10B981',color:'white'}}>View Applications →</button>
+        </div>
+      )}
+
+      {stats.pendingRequests > 0 && (
+        <div className="admin-alert" style={{background:'#FFFBEB',borderColor:'#FDE68A'}}>
+          <span>📩</span>
+          <div>
+            <strong>{stats.pendingRequests} staff request{stats.pendingRequests !== 1 ? 's' : ''} from employers</strong>
+            <p>Employers have submitted staff requests through Browse Staff. Contact them to complete placements.</p>
+          </div>
+          <button onClick={() => setActiveTab('requests')} style={{background:'#F59E0B',color:'white'}}>View Requests →</button>
         </div>
       )}
 
@@ -505,12 +529,18 @@ function EmployersTab({ token, showToast, search, setSearch, apiAction }) {
 function JobsTab({ token, showToast, apiAction }) {
   const { data, loading, refetch } = useFetch('/admin/jobs', token)
   const jobs = data?.jobs || []
+  const [expandedJob, setExpandedJob] = useState(null)
 
   const handleRemove = async (id) => {
     if (!confirm('Remove this job permanently?')) return
     const res = await apiAction('DELETE', `/admin/jobs/${id}`)
     if (res.success) { showToast('Job removed'); refetch() }
     else showToast(res.message, 'error')
+  }
+
+  const handleAppStatus = async (jobId, appIndex, status) => {
+    const res = await apiAction('PUT', `/admin/jobs/${jobId}/application/${appIndex}`, { status })
+    if (res.success) { showToast(`Application marked as ${status}`); refetch() }
   }
 
   if (loading) return <Loader />
@@ -523,23 +553,67 @@ function JobsTab({ token, showToast, apiAction }) {
         ) : (
           <table className="admin-table">
             <thead>
-              <tr><th>Job Title</th><th>Employer</th><th>Location</th><th>Type</th><th>Applications</th><th>Posted</th><th>Status</th><th>Action</th></tr>
+              <tr><th>Job Title</th><th>Employer</th><th>Location</th><th>Applications</th><th>Posted</th><th>Status</th><th>Action</th></tr>
             </thead>
             <tbody>
               {jobs.map(j => (
-                <tr key={j._id}>
-                  <td><strong>{j.title}</strong></td>
-                  <td>{j.employer?.fullName || j.employer?.organisationName || '—'}</td>
-                  <td><span className="loc-tag">{j.location?.state || '—'}</span></td>
-                  <td><span className={`type-tag ${j.workType}`}>{j.workType}</span></td>
-                  <td><strong>{j.applications?.length || 0}</strong></td>
-                  <td className="muted">{new Date(j.createdAt).toLocaleDateString()}</td>
-                  <td><span className={`status-pill ${j.status}`}>{j.status}</span></td>
-                  <td>
-                    <button className="row-btn danger" onClick={() => handleRemove(j._id)}>Remove</button>
-                  </td>
-                </tr>
-              ))}
+                <>
+                  <tr key={j._id}>
+                    <td><strong>{j.title}</strong><div style={{fontSize:11,color:'var(--gray-400)'}}>{j.role}</div></td>
+                    <td>{j.employer?.fullName || j.employer?.organisationName || '—'}</td>
+                    <td><span className="loc-tag">{j.location?.state || '—'}</span></td>
+                    <td>
+                      <button
+                        className="row-btn"
+                        style={{fontWeight:700,color: j.applications?.length > 0 ? 'var(--green)' : 'var(--gray-400)'}}
+                        onClick={() => setExpandedJob(expandedJob === j._id ? null : j._id)}
+                      >
+                        {j.applications?.length || 0} applicant{j.applications?.length !== 1 ? 's' : ''} {j.applications?.length > 0 ? '▼' : ''}
+                      </button>
+                    </td>
+                    <td className="muted">{new Date(j.createdAt).toLocaleDateString()}</td>
+                    <td><span className={`status-pill ${j.status}`}>{j.status}</span></td>
+                    <td>
+                      <button className="row-btn danger" onClick={() => handleRemove(j._id)}>Remove</button>
+                    </td>
+                  </tr>
+                  {expandedJob === j._id && j.applications?.length > 0 && (
+                    <tr key={`${j._id}-apps`}>
+                      <td colSpan={7} style={{padding:0}}>
+                        <div className="admin-applications-panel">
+                          <h4>👥 Applicants for "{j.title}"</h4>
+                          <table className="admin-table" style={{marginTop:10}}>
+                            <thead>
+                              <tr><th>Worker</th><th>Applied</th><th>Message</th><th>Status</th></tr>
+                            </thead>
+                            <tbody>
+                              {j.applications.map((app, idx) => (
+                                <tr key={idx}>
+                                  <td><strong>{app.worker?.fullName || app.worker || 'Worker'}</strong></td>
+                                  <td className="muted">{new Date(app.appliedAt).toLocaleDateString()}</td>
+                                  <td className="issue-cell">{app.message || '—'}</td>
+                                  <td>
+                                    <div className="row-actions">
+                                      <span className={`status-pill ${app.status}`}>{app.status}</span>
+                                      {app.status === 'pending' && (
+                                        <>
+                                          <button className="btn-approve" onClick={() => handleAppStatus(j._id, idx, 'shortlisted')}>Shortlist</button>
+                                          <button className="btn-approve" style={{background:'#DCFCE7',color:'#15803D'}} onClick={() => handleAppStatus(j._id, idx, 'hired')}>Hire ✓</button>
+                                        </>
+                                      )}
+                                    </div>
+                                  </td>
+                                </tr>
+                              ))}
+                            </tbody>
+                          </table>
+                        </div>
+                      </td>
+                    </tr>
+                  )}
+                </>
+              ))
+            }
             </tbody>
           </table>
         )}
@@ -624,6 +698,85 @@ function EmptyState({ msg }) {
     <div style={{textAlign:'center',padding:'48px 24px',color:'var(--gray-400)',fontSize:14}}>
       <div style={{fontSize:40,marginBottom:14}}>📭</div>
       <p>{msg}</p>
+    </div>
+  )
+}
+
+// ── REQUESTS TAB ──────────────────────────────────
+function RequestsTab({ token, showToast, apiAction }) {
+  const { data, loading, refetch } = useFetch('/requests', token)
+  const requests = data?.requests || []
+
+  const updateStatus = async (id, status) => {
+    const res = await apiAction('PUT', `/requests/${id}`, { status })
+    if (res.success) {
+      showToast(`✅ Request marked as ${status}`)
+      refetch()
+    }
+  }
+
+  if (loading) return <Loader />
+
+  return (
+    <div className="fade-up">
+      {requests.length === 0 ? (
+        <div className="admin-panel">
+          <EmptyState msg="📩 No staff requests yet. When employers click 'Request Staff' on Browse Staff, their requests will appear here." />
+        </div>
+      ) : (
+        <div className="admin-panel">
+          <div className="panel-header">
+            <h3>Staff Requests from Employers <span className="urgent-count">{requests.filter(r => r.status === 'pending').length} pending</span></h3>
+          </div>
+          <table className="admin-table">
+            <thead>
+              <tr><th>From</th><th>Worker Requested</th><th>Skill</th><th>Phone</th><th>Message</th><th>Date</th><th>Status</th><th>Action</th></tr>
+            </thead>
+            <tbody>
+              {requests.map(r => (
+                <tr key={r._id}>
+                  <td>
+                    <strong>{r.employerName}</strong>
+                    <div style={{fontSize:11,color:'var(--gray-400)'}}>{r.employerEmail}</div>
+                  </td>
+                  <td><strong>{r.workerName}</strong></td>
+                  <td>{r.workerSkill}</td>
+                  <td className="muted">{r.employerPhone || '—'}</td>
+                  <td className="issue-cell">{r.message || '—'}</td>
+                  <td className="muted">{new Date(r.createdAt).toLocaleDateString()}</td>
+                  <td>
+                    <span className={`status-pill ${
+                      r.status === 'hired' ? 'success' :
+                      r.status === 'contacted' ? 'filled' :
+                      r.status === 'closed' ? 'failed' : 'pending'
+                    }`}>{r.status}</span>
+                  </td>
+                  <td>
+                    {r.status === 'pending' && (
+                      <div className="row-actions">
+                        <button className="btn-approve" onClick={() => updateStatus(r._id, 'contacted')}>
+                          Mark Contacted
+                        </button>
+                        <button className="row-btn" onClick={() => updateStatus(r._id, 'hired')}>
+                          Hired ✓
+                        </button>
+                      </div>
+                    )}
+                    {r.status === 'contacted' && (
+                      <button className="btn-approve" onClick={() => updateStatus(r._id, 'hired')}>
+                        Mark Hired ✓
+                      </button>
+                    )}
+                    {(r.status === 'hired' || r.status === 'closed') && (
+                      <span style={{fontSize:12,color:'var(--gray-400)'}}>Completed</span>
+                    )}
+                  </td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+      )}
     </div>
   )
 }

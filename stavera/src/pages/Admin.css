@@ -306,3 +306,12 @@
 
 .admin-count { font-size: 13px; font-weight: 600; color: var(--gray-600); padding: 10px 0; white-space: nowrap; }
 .row-btn.reactivate:hover { background: #DCFCE7 !important; color: #15803D !important; }
+
+/* Applications panel inside jobs table */
+.admin-applications-panel {
+  background: #F8F9FC; border-top: 2px solid var(--indigo-light);
+  padding: 16px 20px;
+}
+.admin-applications-panel h4 {
+  font-size: 14px; font-weight: 700; color: var(--indigo); margin-bottom: 4px;
+}

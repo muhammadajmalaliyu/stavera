@@ -76,7 +76,7 @@ export default function ForEmployers() {
               <label>Monthly Budget</label>
               <select value={budget} onChange={e => setBudget(e.target.value)}>
                 <option value="">Select budget range...</option>
-                {['₦15,000 – ₦25,000','₦25,000 – ₦40,000','₦40,000 – ₦60,000','₦60,000+'].map(b => <option key={b}>{b}</option>)}
+                {['₦50,000 – ₦100,000','₦100,000 – ₦150,000','₦150,000 – ₦250,000','₦250,000+'].map(b => <option key={b}>{b}</option>)}
               </select>
               <label>Additional Requirements</label>
               <textarea placeholder="e.g. Live-in preferred, must speak Yoruba, female only..." rows={3} />
