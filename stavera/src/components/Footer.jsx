@@ -66,6 +66,8 @@ export default function Footer() {
       <div className="footer-bottom">
         <p>© 2025 Stavera Technologies. All rights reserved. Built for Nigeria, scaling across Africa.</p>
         <p className="footer-tag">STaff VERified Always.</p>
+        <br />
+        <p className="footer-tag">Powered by: AUDIO ARTS AFRICA.</p>
       </div>
     </footer>
   )
