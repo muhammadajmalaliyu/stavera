@@ -167,7 +167,7 @@ export default function WorkerDashboard() {
             { id:'jobs', icon:'💼', label:'Job Matches' },
             { id:'applications', icon:'📋', label:'My Applications' },
             { id:'training', icon:'🎓', label:'Training & Badges', badge: completedCourses.length > 0 ? `${completedCourses.length}/${COURSES.length}` : null },
-            { id:'upgrade', icon:'⭐', label:'Premium Badge', badge: user?.isPremium ? null : '₦2k' },
+            { id:'upgrade', icon:'⭐', label:'Premium Badge', badge: user?.isPremium ? null : '5k' },
           ].map(item => (
             <button key={item.id} className={`wd-nav-item ${activeTab === item.id ? 'active' : ''}`} onClick={() => setActiveTab(item.id)}>
               <span>{item.icon}</span>
