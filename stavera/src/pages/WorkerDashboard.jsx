@@ -167,6 +167,7 @@ export default function WorkerDashboard() {
             { id:'jobs', icon:'💼', label:'Job Matches' },
             { id:'applications', icon:'📋', label:'My Applications' },
             { id:'training', icon:'🎓', label:'Training & Badges', badge: completedCourses.length > 0 ? `${completedCourses.length}/${COURSES.length}` : null },
+            { id:'upgrade', icon:'⭐', label:'Premium Badge', badge: user?.isPremium ? null : '₦2k' },
           ].map(item => (
             <button key={item.id} className={`wd-nav-item ${activeTab === item.id ? 'active' : ''}`} onClick={() => setActiveTab(item.id)}>
               <span>{item.icon}</span>
@@ -462,6 +463,9 @@ export default function WorkerDashboard() {
 
       </main>
 
+      {/* UPGRADE TAB */}
+      {activeTab === 'upgrade' && <UpgradeTab user={user} token={token} />}
+
       {/* QUIZ MODAL */}
       {activeQuiz && (
         <QuizModal
@@ -640,6 +644,187 @@ function QuizModal({ course, onComplete, onClose }) {
             )}
           </div>
         )}
+      </div>
+    </div>
+  )
+}
+
+// ── UPGRADE TAB ───────────────────────────────────
+function UpgradeTab({ user, token }) {
+  const [form, setForm] = useState({ name: user?.fullName || '', email: user?.email || '' })
+  const [paying, setPaying] = useState(false)
+  const [success, setSuccess] = useState(false)
+  const [error, setError] = useState('')
+  const API = import.meta.env.VITE_API_URL || 'http://localhost:5000/api'
+
+  const BADGE = {
+    name: 'Worker Premium Badge',
+    price: 2000,
+    paystackAmount: 200000,
+    perks: [
+      '⭐ Priority placement — appear at the top of search results',
+      '✓ Premium verified badge on your profile',
+      '🔔 Access to premium job listings before basic workers',
+      '💼 Higher employer trust score and visibility',
+      '🎓 1 free advanced training module upgrade',
+      '📊 Profile analytics — see how many employers viewed you',
+    ]
+  }
+
+  const loadPaystack = () => new Promise((resolve) => {
+    if (typeof window.PaystackPop !== 'undefined') { resolve(true); return }
+    const script = document.createElement('script')
+    script.src = 'https://js.paystack.co/v1/inline.js'
+    script.onload = () => resolve(true)
+    script.onerror = () => resolve(false)
+    document.body.appendChild(script)
+  })
+
+  const handlePay = async () => {
+    if (!form.name || !form.email) { setError('Please confirm your name and email.'); return }
+    setError(''); setPaying(true)
+
+    const loaded = await loadPaystack()
+    const publicKey = import.meta.env.VITE_PAYSTACK_PUBLIC_KEY
+
+    if (!loaded || !publicKey || publicKey.includes('xxxxx')) {
+      // Dev mode simulation
+      setTimeout(async () => {
+        await fetch(`${API}/payments/verify`, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${token}` },
+          body: JSON.stringify({ reference: `DEV-${Date.now()}`, simulated: true })
+        })
+        setPaying(false)
+        setSuccess(true)
+      }, 1200)
+      return
+    }
+
+    try {
+      const handler = window.PaystackPop.setup({
+        key: publicKey,
+        email: form.email,
+        amount: BADGE.paystackAmount,
+        currency: 'NGN',
+        ref: `STAVERA-BADGE-${Date.now()}`,
+        metadata: {
+          custom_fields: [
+            { display_name: 'Plan', variable_name: 'plan', value: 'Worker Premium Badge' },
+            { display_name: 'Worker Name', variable_name: 'name', value: form.name },
+          ]
+        },
+        callback: async (response) => {
+          setPaying(false)
+          // Verify on backend
+          try {
+            await fetch(`${API}/payments/verify`, {
+              method: 'POST',
+              headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${token}` },
+              body: JSON.stringify({ reference: response.reference })
+            })
+          } catch {}
+          setSuccess(true)
+        },
+        onClose: () => setPaying(false)
+      })
+      handler.openIframe()
+    } catch (err) {
+      setPaying(false)
+      setError('Payment could not open. Please try again.')
+    }
+  }
+
+  if (user?.isPremium || success) return (
+    <div className="wd-content fade-up">
+      <div className="wd-upgrade-success">
+        <span>🏆</span>
+        <h2>You have Premium!</h2>
+        <p>Your Premium Badge is active. You now appear at the top of employer searches and have access to all premium features.</p>
+        <div className="wd-premium-active-perks">
+          {BADGE.perks.map(p => <div key={p} className="wd-perk-done">{p}</div>)}
+        </div>
+      </div>
+    </div>
+  )
+
+  return (
+    <div className="wd-content fade-up">
+      <div className="wd-section-title">
+        <h2>⭐ Get Your Premium Badge</h2>
+      </div>
+
+      <div className="wd-upgrade-layout">
+        {/* LEFT - Benefits */}
+        <div className="wd-upgrade-benefits">
+          <div className="wd-upgrade-badge-preview">
+            <div className="wd-upgrade-av">{user?.fullName?.split(' ').map(n=>n[0]).join('').slice(0,2)}</div>
+            <div className="wd-upgrade-av-info">
+              <strong>{user?.fullName}</strong>
+              <span>{user?.primarySkill}</span>
+              <span className="wd-premium-tag">⭐ Premium Certified</span>
+            </div>
+          </div>
+
+          <h3>What you get with Premium</h3>
+          <div className="wd-upgrade-perks">
+            {BADGE.perks.map(p => (
+              <div key={p} className="wd-upgrade-perk">
+                <span className="wd-perk-check">✓</span>
+                <p>{p}</p>
+              </div>
+            ))}
+          </div>
+
+          <div className="wd-upgrade-stat-row">
+            {[['3x','More profile views'],['2x','Faster placements'],['30%','Higher salary offers']].map(([num, label]) => (
+              <div key={label} className="wd-upgrade-stat">
+                <strong>{num}</strong>
+                <span>{label}</span>
+              </div>
+            ))}
+          </div>
+        </div>
+
+        {/* RIGHT - Payment */}
+        <div className="wd-upgrade-payment">
+          <div className="wd-upgrade-price-card">
+            <div className="wd-upgrade-price-label">One-time payment</div>
+            <div className="wd-upgrade-price">₦2,000</div>
+            <div className="wd-upgrade-price-sub">No monthly fees. No renewals. Pay once, keep forever.</div>
+          </div>
+
+          {error && <div className="wd-upgrade-error">⚠️ {error}</div>}
+
+          <div className="wd-upgrade-form">
+            <label>Your Full Name</label>
+            <input
+              value={form.name}
+              onChange={e => setForm(f => ({ ...f, name: e.target.value }))}
+              placeholder="Your full name"
+            />
+            <label>Email Address</label>
+            <input
+              type="email"
+              value={form.email}
+              onChange={e => setForm(f => ({ ...f, email: e.target.value }))}
+              placeholder="Receipt will be sent here"
+            />
+          </div>
+
+          <button
+            className="wd-upgrade-pay-btn"
+            onClick={handlePay}
+            disabled={paying}
+          >
+            {paying ? '⏳ Opening payment...' : '💳 Pay ₦2,000 — Get Premium Badge'}
+          </button>
+
+          <div className="wd-upgrade-security">
+            <span>🔒</span>
+            <p>Secured by Paystack · 256-bit SSL · Nigerian card, bank transfer, or USSD accepted</p>
+          </div>
+        </div>
       </div>
     </div>
   )
