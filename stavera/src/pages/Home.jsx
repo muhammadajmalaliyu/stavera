@@ -24,7 +24,7 @@ const FEATURES = [
   { icon:'🤖', title:'Smart Matching', desc:'Our system matches workers to jobs based on location, skills, availability and your exact preferences automatically.', color:'#FFFBEB' },
   { icon:'⭐', title:'Ratings & Reviews', desc:'Every completed job earns a rating. Transparent reputation system that rewards the best workers and protects employers.', color:'#F0FDF4' },
   { icon:'💳', title:'Secure Payments', desc:'All salaries and fees flow through Stavera. No cash disputes, no withheld pay. Transparent for everyone.', color:'#EEF2FF' },
-  { icon:'🛡️', title:'Replacement Guarantee', desc:'Not satisfied? We'll find and send a replacement quickly. Our support team mediates any dispute that arises.', color:'#FFF0F0' },
+  { icon:'🛡️', title:'Replacement Guarantee', desc:'Not satisfied? We will find and send a replacement quickly. Our support team mediates any dispute that arises.', color:'#FFF0F0' },
 ]
 
 const TICKER_ITEMS = ['✅ NIN Verified','🎓 Certified Workers','🏢 Corporate Ready','🏠 Home Trusted','🤝 4,200+ Placements','⭐ 98% Satisfaction','📍 34 States','💳 Secure Payments']

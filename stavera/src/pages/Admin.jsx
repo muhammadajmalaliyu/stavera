@@ -613,7 +613,7 @@ function JobsTab({ token, showToast, apiAction }) {
                   )}
                 </>
               ))
-            ]}
+            }
             </tbody>
           </table>
         )}
