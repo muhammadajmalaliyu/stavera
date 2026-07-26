@@ -167,7 +167,7 @@ export default function WorkerDashboard() {
             { id:'jobs', icon:'💼', label:'Job Matches' },
             { id:'applications', icon:'📋', label:'My Applications' },
             { id:'training', icon:'🎓', label:'Training & Badges', badge: completedCourses.length > 0 ? `${completedCourses.length}/${COURSES.length}` : null },
-            { id:'upgrade', icon:'⭐', label:'Premium Badge', badge: user?.isPremium ? null : '5k' },
+            { id:'upgrade', icon:'⭐', label:'Premium Badge', badge: user?.isPremium ? null : '₦2k' },
           ].map(item => (
             <button key={item.id} className={`wd-nav-item ${activeTab === item.id ? 'active' : ''}`} onClick={() => setActiveTab(item.id)}>
               <span>{item.icon}</span>
@@ -659,8 +659,8 @@ function UpgradeTab({ user, token }) {
 
   const BADGE = {
     name: 'Worker Premium Badge',
-    price: 5000,
-    paystackAmount: 500000,
+    price: 2000,
+    paystackAmount: 200000,
     perks: [
       '⭐ Priority placement — appear at the top of search results',
       '✓ Premium verified badge on your profile',
@@ -790,7 +790,7 @@ function UpgradeTab({ user, token }) {
         <div className="wd-upgrade-payment">
           <div className="wd-upgrade-price-card">
             <div className="wd-upgrade-price-label">One-time payment</div>
-            <div className="wd-upgrade-price">₦5,000</div>
+            <div className="wd-upgrade-price">₦2,000</div>
             <div className="wd-upgrade-price-sub">No monthly fees. No renewals. Pay once, keep forever.</div>
           </div>
 
@@ -817,7 +817,7 @@ function UpgradeTab({ user, token }) {
             onClick={handlePay}
             disabled={paying}
           >
-            {paying ? '⏳ Opening payment...' : '💳 Pay ₦5,000 — Get Premium Badge'}
+            {paying ? '⏳ Opening payment...' : '💳 Pay ₦2,000 — Get Premium Badge'}
           </button>
 
           <div className="wd-upgrade-security">

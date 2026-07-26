@@ -5,8 +5,8 @@ import './ForEmployers.css'
 
 const PLANS = [
   { name:'Basic', price:'Free', desc:'Browse and post at no cost', color:'#EEF2FF', btn:'indigo', features:['Post up to 2 jobs','Browse verified profiles','In-app messaging','10% platform commission'] },
-  { name:'Premium', price:'₦10,000', period:'/mo', desc:'Priority access and faster matching', color:'var(--indigo)', btn:'white', featured:true, features:['Unlimited job posts','Priority worker matches','Replacement guarantee','7% commission','Dedicated support'] },
-  { name:'Corporate', price:'Custom', desc:'Bulk placements for businesses', color:'#7e7b7b', btn:'yellow', features:['Unlimited placements','Account manager','SLA contracts','Staff roster management','Volume discounts'] },
+  { name:'Premium', price:'₦5,000', period:'/mo', desc:'Priority access and faster matching', color:'var(--indigo)', btn:'white', featured:true, features:['Unlimited job posts','Priority worker matches','Replacement guarantee','7% commission','Dedicated support'] },
+  { name:'Corporate', price:'Custom', desc:'Bulk placements for businesses', color:'#0D0D0D', btn:'yellow', features:['Unlimited placements','Account manager','SLA contracts','Staff roster management','Volume discounts'] },
 ]
 
 export default function ForEmployers() {
@@ -76,7 +76,7 @@ export default function ForEmployers() {
               <label>Monthly Budget</label>
               <select value={budget} onChange={e => setBudget(e.target.value)}>
                 <option value="">Select budget range...</option>
-                {['₦50,000 – ₦100,000','₦100,000 – ₦150,000','₦150,000 – ₦250,000','₦250,000+'].map(b => <option key={b}>{b}</option>)}
+                {['₦15,000 – ₦25,000','₦25,000 – ₦40,000','₦40,000 – ₦60,000','₦60,000+'].map(b => <option key={b}>{b}</option>)}
               </select>
               <label>Additional Requirements</label>
               <textarea placeholder="e.g. Live-in preferred, must speak Yoruba, female only..." rows={3} />
@@ -127,11 +127,7 @@ export default function ForEmployers() {
                   </li>
                 ))}
               </ul>
-              <button className={`plan-btn plan-btn-${p.btn}`} onClick={() => {
-                <Link>
-                {Payments.jsx}
-                </Link>
-              }}>
+              <button className={`plan-btn plan-btn-${p.btn}`} onClick={() => {}}>
                 {p.name === 'Corporate' ? 'Contact Us' : 'Get Started'}
               </button>
             </div>

@@ -3,19 +3,19 @@ import { Link } from 'react-router-dom'
 import './Home.css'
 
 const WORKERS = [
-  { name:'Fatima Abubakar', role:'Nanny / Babysitter', loc:'Lagos', rate:'₦70,000/mo', rating:4.9, reviews:47, initials:'FA', color:'#4F46E5', skills:['Childcare','First Aid','Cooking'] },
-  { name:'Amaka Taiwo', role:'Cook & Housekeeper', loc:'Port Harcourt', rate:'₦60,000/mo', rating:4.7, reviews:31, initials:'AT', color:'#FF4D4D', skills:['Local Cuisine','Hygiene','Cleaning'] },
-  { name:'Chukwuemeka Obi', role:'Driver & Errand', loc:'Abuja', rate:'₦100,000/mo', rating:4.8, reviews:62, initials:'CO', color:'#10B981', skills:['Licensed','Security','Errands'] },
-  { name:'Hauwa Bello', role:'Elderly Caregiver', loc:'Kano', rate:'₦70,000/mo', rating:4.9, reviews:28, initials:'HB', color:'#FFD23F', skills:['Medical Aid','Patience','Hausa'] },
-  { name:'Ngozi Eze', role:'Office Cleaner', loc:'Lagos', rate:'₦50,000/mo', rating:4.8, reviews:54, initials:'NE', color:'#8B5CF6', skills:['Deep Clean','Laundry','Corporate'] },
-  { name:'Tunde Adeyemi', role:'Gardener & Handyman', loc:'Ibadan', rate:'₦50,000/mo', rating:4.6, reviews:19, initials:'TA', color:'#F59E0B', skills:['Garden Design','Plumbing','Tiling'] },
+  { name:'Fatima Abubakar', role:'Nanny / Babysitter', loc:'Lagos', rate:'₦35,000/mo', rating:4.9, reviews:47, initials:'FA', color:'#4F46E5', skills:['Childcare','First Aid','Cooking'] },
+  { name:'Amaka Taiwo', role:'Cook & Housekeeper', loc:'Port Harcourt', rate:'₦28,000/mo', rating:4.7, reviews:31, initials:'AT', color:'#FF4D4D', skills:['Local Cuisine','Hygiene','Cleaning'] },
+  { name:'Chukwuemeka Obi', role:'Driver & Errand', loc:'Abuja', rate:'₦45,000/mo', rating:4.8, reviews:62, initials:'CO', color:'#10B981', skills:['Licensed','Security','Errands'] },
+  { name:'Hauwa Bello', role:'Elderly Caregiver', loc:'Kano', rate:'₦32,000/mo', rating:4.9, reviews:28, initials:'HB', color:'#FFD23F', skills:['Medical Aid','Patience','Hausa'] },
+  { name:'Ngozi Eze', role:'Office Cleaner', loc:'Lagos', rate:'₦25,000/mo', rating:4.8, reviews:54, initials:'NE', color:'#8B5CF6', skills:['Deep Clean','Laundry','Corporate'] },
+  { name:'Tunde Adeyemi', role:'Gardener & Handyman', loc:'Ibadan', rate:'₦22,000/mo', rating:4.6, reviews:19, initials:'TA', color:'#F59E0B', skills:['Garden Design','Plumbing','Tiling'] },
 ]
 
 const STATS = [
-  { num:'10+', label:'Verified Workers', icon:'✅' },
-  { num:'95%', label:'Client Satisfaction', icon:'⭐' },
-  { num:'4', label:'States Covered', icon:'📍' },
-  { num:'10+', label:'Jobs Placed', icon:'🤝' },
+  { num:'4,200+', label:'Verified Workers', icon:'✅' },
+  { num:'98%', label:'Client Satisfaction', icon:'⭐' },
+  { num:'34', label:'States Covered', icon:'📍' },
+  { num:'1,800+', label:'Jobs Placed', icon:'🤝' },
 ]
 
 const FEATURES = [
@@ -24,24 +24,10 @@ const FEATURES = [
   { icon:'🤖', title:'Smart Matching', desc:'Our system matches workers to jobs based on location, skills, availability and your exact preferences automatically.', color:'#FFFBEB' },
   { icon:'⭐', title:'Ratings & Reviews', desc:'Every completed job earns a rating. Transparent reputation system that rewards the best workers and protects employers.', color:'#F0FDF4' },
   { icon:'💳', title:'Secure Payments', desc:'All salaries and fees flow through Stavera. No cash disputes, no withheld pay. Transparent for everyone.', color:'#EEF2FF' },
-  { icon:'🛡️', title:'Replacement Guarantee', desc:'Not satisfied? We will find and send a replacement quickly. Our support team mediates any dispute that arises.', color:'#FFF0F0' },
+  { icon:'🛡️', title:'Replacement Guarantee', desc:'Not satisfied? We'll find and send a replacement quickly. Our support team mediates any dispute that arises.', color:'#FFF0F0' },
 ]
 
-const TICKER_ITEMS = ['✅ NIN Verified','🎓 Certified Workers','🏢 Corporate Ready','🏠 Home Trusted','🤝 10+ Placements','⭐ 95% Satisfaction','📍 4 States','💳 Secure Payments']
-
-const getInitials = (name = "") =>
-  name.split(" ").map(word => word[0]).join("").toUpperCase();
-
-const getColor = (name = "") => {
-  const colors = ["#4f46e5", "#10b981", "#f59e0b", "#ef4444", "#8b5cf6", "#06b6d4", "#ec4899", "#84cc16"];
-  let hash = 0;
-  for (let i = 0; i < name.length; i++) {
-    hash += name.charCodeAt(i) 
-  }
-  return colors[hash % colors.length]
-}
-
-const API_URL = import.meta.env.VITE_API_URL;
+const TICKER_ITEMS = ['✅ NIN Verified','🎓 Certified Workers','🏢 Corporate Ready','🏠 Home Trusted','🤝 4,200+ Placements','⭐ 98% Satisfaction','📍 34 States','💳 Secure Payments']
 
 export default function Home() {
   const [chatMessages, setChatMessages] = useState([
@@ -50,7 +36,7 @@ export default function Home() {
   const [chatInput, setChatInput] = useState('')
   const [chatLoading, setChatLoading] = useState(false)
   const chatEndRef = useRef(null)
-  const [homeWorkers, setHomeWorkers] = useState(WORKERS)
+  const [homeWorkers, setHomeWorkers] = useState(FALLBACK_WORKERS)
 
   useEffect(() => {
     fetch(`${API_URL}/workers?limit=6`)
@@ -142,7 +128,7 @@ export default function Home() {
               {['Childcare','First Aid','Cooking'].map(s => <span key={s}>{s}</span>)}
             </div>
             <div className="card-footer">
-              <span className="card-rate">₦75,000<small>/mo</small></span>
+              <span className="card-rate">₦35,000<small>/mo</small></span>
               <span className="card-stars">★★★★★ 4.9</span>
             </div>
           </div>
@@ -164,7 +150,7 @@ export default function Home() {
           </div>
           <div className="hero-card stat-card">
             <span className="stat-emoji">🎉</span>
-            <strong>10+</strong>
+            <strong>1,800+</strong>
             <p>Successful placements</p>
           </div>
         </div>
@@ -266,7 +252,7 @@ export default function Home() {
           ))}
         </div>
         <div className="preview-cta">
-          <Link to="/browse" className="cta-hire">Browse All 10+ Workers →</Link>
+          <Link to="/browse" className="cta-hire">Browse All 4,200+ Workers →</Link>
         </div>
       </section>
 

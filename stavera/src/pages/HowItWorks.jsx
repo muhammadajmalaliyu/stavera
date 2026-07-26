@@ -22,7 +22,7 @@ const WORKER_STEPS = [
 
 const FAQS = [
   { q:'How long does worker verification take?', a:'Identity verification (NIN check and background screening) takes 24–48 hours from the time of submission. You will receive an email notification when your profile is verified.' },
-  { q:'Is there a fee to join Stavera as a worker?', a:'Registration is completely free. Workers pay a one-time ₦5,000 Premium Badge fee to unlock priority visibility on the platform, but this is optional.' },
+  { q:'Is there a fee to join Stavera as a worker?', a:'Registration is completely free. Workers pay a one-time ₦2,000 Premium Badge fee to unlock priority visibility on the platform, but this is optional.' },
   { q:'What happens if a hired worker doesn\'t work out?', a:'Stavera offers a Replacement Guarantee. If you are unsatisfied within the first 30 days of a placement, we will source and send a replacement at no extra matching cost.' },
   { q:'Can I hire staff for a short-term or one-off job?', a:'Yes. While most placements are monthly or ongoing, you can post for one-off cleaning, event catering, or temporary driving assignments. Select "Temporary" under availability when posting.' },
   { q:'How are payments protected for workers?', a:'All salary payments flow through the Stavera platform. Employers fund their monthly salary commitment upfront. Workers receive payment on the agreed date regardless of any employer delays.' },

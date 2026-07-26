@@ -171,7 +171,7 @@ export default function EmployerDashboard() {
               ))}
             </div>
             <div style={{textAlign:'center', marginTop:32}}>
-              <Link to="/browse" className="ed-browse-all">Browse All 10+ Workers →</Link>
+              <Link to="/browse" className="ed-browse-all">Browse All 4,200+ Workers →</Link>
             </div>
           </div>
         )}
@@ -214,7 +214,7 @@ export default function EmployerDashboard() {
                     <label>Monthly Budget</label>
                     <select value={jobForm.budget} onChange={e => setJobForm(f=>({...f,budget:e.target.value}))}>
                       <option value="">Select range...</option>
-                      {['₦50,000 – ₦75,000','₦75,000 – ₦150,000','₦150,000 – ₦250,000','₦250,000+'].map(b=><option key={b}>{b}</option>)}
+                      {['₦15,000 – ₦25,000','₦25,000 – ₦40,000','₦40,000 – ₦60,000','₦60,000+'].map(b=><option key={b}>{b}</option>)}
                     </select>
                   </div>
                 </div>

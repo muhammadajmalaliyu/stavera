@@ -12,12 +12,12 @@ const getColor = (str) => COLORS[(str?.charCodeAt(0) || 0) % COLORS.length]
 const getInitials = (name) => name?.split(' ').map(n => n[0]).join('').toUpperCase().slice(0,2) || '??'
 
 const SAMPLE_WORKERS = [
-  { _id:'s1', fullName:'Fatima Abubakar', primarySkill:'Nanny / Babysitter', city:'Surulere', state:'Lagos', expectedSalary:75000, rating:4.9, totalReviews:47, availability:'full-time', ninVerified:true, isSample:true },
-  { _id:'s2', fullName:'Amaka Taiwo', primarySkill:'Cook / Chef', city:'', state:'Port Harcourt', expectedSalary:80000, rating:4.7, totalReviews:31, availability:'full-time', ninVerified:true, isSample:true },
-  { _id:'s3', fullName:'Chukwuemeka Obi', primarySkill:'Driver', city:'Wuse', state:'Abuja', expectedSalary:100000, rating:4.8, totalReviews:62, availability:'full-time', ninVerified:true, isSample:true },
-  { _id:'s4', fullName:'Hauwa Bello', primarySkill:'Elderly Caregiver', city:'', state:'Kano', expectedSalary:75000, rating:4.9, totalReviews:28, availability:'full-time', ninVerified:true, isSample:true },
-  { _id:'s5', fullName:'Ngozi Eze', primarySkill:'Housekeeper / Cleaner', city:'Ikeja', state:'Lagos', expectedSalary:50000, rating:4.8, totalReviews:54, availability:'full-time', ninVerified:true, isSample:true },
-  { _id:'s6', fullName:'Tunde Adeyemi', primarySkill:'Gardener', city:'', state:'Ibadan', expectedSalary:50000, rating:4.6, totalReviews:19, availability:'part-time', ninVerified:true, isSample:true },
+  { _id:'s1', fullName:'Fatima Abubakar', primarySkill:'Nanny / Babysitter', city:'Surulere', state:'Lagos', expectedSalary:35000, rating:4.9, totalReviews:47, availability:'full-time', ninVerified:true, isSample:true },
+  { _id:'s2', fullName:'Amaka Taiwo', primarySkill:'Cook / Chef', city:'', state:'Port Harcourt', expectedSalary:28000, rating:4.7, totalReviews:31, availability:'full-time', ninVerified:true, isSample:true },
+  { _id:'s3', fullName:'Chukwuemeka Obi', primarySkill:'Driver', city:'Wuse', state:'Abuja', expectedSalary:45000, rating:4.8, totalReviews:62, availability:'full-time', ninVerified:true, isSample:true },
+  { _id:'s4', fullName:'Hauwa Bello', primarySkill:'Elderly Caregiver', city:'', state:'Kano', expectedSalary:32000, rating:4.9, totalReviews:28, availability:'full-time', ninVerified:true, isSample:true },
+  { _id:'s5', fullName:'Ngozi Eze', primarySkill:'Housekeeper / Cleaner', city:'Ikeja', state:'Lagos', expectedSalary:25000, rating:4.8, totalReviews:54, availability:'full-time', ninVerified:true, isSample:true },
+  { _id:'s6', fullName:'Tunde Adeyemi', primarySkill:'Gardener', city:'', state:'Ibadan', expectedSalary:22000, rating:4.6, totalReviews:19, availability:'part-time', ninVerified:true, isSample:true },
 ]
 
 export default function Browse() {

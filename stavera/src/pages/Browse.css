@@ -17,6 +17,7 @@
 .browse-body { display: grid; grid-template-columns: 240px 1fr; gap: 32px; padding: 40px 5vw; }
 
 /* FILTERS */
+.browse-filters { }
 .browse-filters h3 { font-size: 16px; font-weight: 700; margin-bottom: 20px; }
 .filter-group { margin-bottom: 24px; }
 .filter-group > label { display: block; font-size: 12px; font-weight: 700; text-transform: uppercase; letter-spacing: 1px; color: var(--gray-400); margin-bottom: 10px; }

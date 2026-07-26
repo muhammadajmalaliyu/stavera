@@ -160,14 +160,14 @@ export default function ForWorkers() {
             <span>Role</span><span>Entry Level</span><span>Experienced</span><span>Premium (Certified)</span>
           </div>
           {[
-            ['Nanny / Babysitter','₦50,000','₦85,000','₦120,000+'],
-            ['Cook / Chef','₦75,000','₦100,000','₦250,000+'],
-            ['Housekeeper / Cleaner','₦50,000','₦75,000','₦100,000+'],
-            ['Driver','₦75,000','₦120,000','₦250,000+'],
-            ['Elderly Caregiver','₦50,000','₦80,000','₦150,000+'],
-            ['Office Cleaner','₦40,000','₦70,000','₦100,000+'],
-            ['Office Assistant','₦50,000','₦75,000','₦150,000+'],
-            ['Security Guard','₦50,000','₦80,000','₦150,000+'],
+            ['Nanny / Babysitter','₦18,000','₦35,000','₦55,000+'],
+            ['Cook / Chef','₦20,000','₦40,000','₦65,000+'],
+            ['Housekeeper / Cleaner','₦15,000','₦28,000','₦45,000+'],
+            ['Driver','₦25,000','₦45,000','₦70,000+'],
+            ['Elderly Caregiver','₦20,000','₦38,000','₦60,000+'],
+            ['Office Cleaner','₦18,000','₦30,000','₦50,000+'],
+            ['Office Assistant','₦25,000','₦45,000','₦75,000+'],
+            ['Security Guard','₦22,000','₦38,000','₦55,000+'],
           ].map(([role,...vals]) => (
             <div key={role} className="salary-row">
               <span className="salary-role">{role}</span>

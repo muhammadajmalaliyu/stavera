@@ -37,7 +37,7 @@ export function AboutPage() {
         </section>
         <section>
           <h2>Our Team</h2>
-          <p>Stavera was founded by Muhammad Ajmal Aliyu (CPO & Concept Creator) combining technology, media, and workforce expertise to build Nigeria's most trusted staffing platform.</p>
+          <p>Stavera was co-founded by Muhammad Ajmal Aliyu (CPO & Concept Creator) and Emmanuel Esan (COO & Operations Lead), combining technology, media, and workforce expertise to build Nigeria's most trusted staffing platform.</p>
         </section>
         <div className="static-cta">
           <h3>Ready to get started?</h3>

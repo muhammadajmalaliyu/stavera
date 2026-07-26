@@ -36,6 +36,9 @@ const userSchema = new mongoose.Schema({
   totalReviews: { type: Number, default: 0 },
   totalPlacements: { type: Number, default: 0 },
   isPremium: { type: Boolean, default: false },
+  googleId: { type: String, select: false },
+  passwordResetToken: { type: String, select: false },
+  passwordResetExpires: { type: Date, select: false },
   bio: { type: String, maxlength: 500 },
 }, { timestamps: true })
 

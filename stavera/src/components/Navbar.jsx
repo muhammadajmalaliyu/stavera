@@ -10,6 +10,7 @@ export default function Navbar() {
   const location = useLocation()
   const navigate = useNavigate()
   const { user, logout } = useAuth()
+  const location = useLocation()
 
   // If user was redirected here because they tried a protected route
   useEffect(() => {
@@ -121,6 +122,11 @@ function LoginForm({ onSwitch, onClose }) {
   const [loading, setLoading] = useState(false)
   const [error, setError] = useState('')
   const [done, setDone] = useState(false)
+  const [showForgot, setShowForgot] = useState(false)
+  const [forgotEmail, setForgotEmail] = useState('')
+  const [forgotSent, setForgotSent] = useState(false)
+  const [forgotLoading, setForgotLoading] = useState(false)
+  const API = import.meta.env.VITE_API_URL || 'http://localhost:5000/api'
 
   const handleLogin = async () => {
     if (!email || !password) { setError('Please fill in all fields.'); return }
@@ -131,7 +137,6 @@ function LoginForm({ onSwitch, onClose }) {
       setDone(true)
       setTimeout(() => {
         onClose()
-        // Redirect to dashboard based on role
         const role = data.user?.role
         if (role === 'worker') window.location.href = '/worker-dashboard'
         else if (role === 'employer') window.location.href = '/employer-dashboard'
@@ -142,6 +147,67 @@ function LoginForm({ onSwitch, onClose }) {
     }
   }
 
+  const handleForgot = async () => {
+    if (!forgotEmail) { setError('Please enter your email.'); return }
+    setForgotLoading(true); setError('')
+    try {
+      const res = await fetch(`${API}/auth/forgot-password`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ email: forgotEmail })
+      })
+      const data = await res.json()
+      if (data.success) setForgotSent(true)
+      else setError(data.message || 'Failed to send reset email.')
+    } catch { setError('Connection error. Please try again.') }
+    setForgotLoading(false)
+  }
+
+  const handleGoogle = () => {
+    const clientId = import.meta.env.VITE_GOOGLE_CLIENT_ID
+    if (!clientId) {
+      setError('Google login not configured yet.')
+      return
+    }
+    // Load Google Identity Services
+    if (!document.getElementById('google-gsi')) {
+      const script = document.createElement('script')
+      script.id = 'google-gsi'
+      script.src = 'https://accounts.google.com/gsi/client'
+      script.onload = () => initGoogle(clientId)
+      document.body.appendChild(script)
+    } else {
+      initGoogle(clientId)
+    }
+  }
+
+  const initGoogle = (clientId) => {
+    window.google?.accounts.id.initialize({
+      client_id: clientId,
+      callback: async (response) => {
+        setLoading(true); setError('')
+        try {
+          const res = await fetch(`${API}/auth/google`, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ credential: response.credential })
+          })
+          const data = await res.json()
+          if (data.success) {
+            localStorage.setItem('stavera_token', data.token)
+            window.location.href = data.user?.role === 'worker' ? '/worker-dashboard' : '/employer-dashboard'
+          } else if (data.needsRole) {
+            setError('New Google account — please Register and choose your role first.')
+          } else {
+            setError(data.message || 'Google login failed.')
+          }
+        } catch { setError('Google login failed. Try again.') }
+        setLoading(false)
+      }
+    })
+    window.google?.accounts.id.prompt()
+  }
+
   if (done) return (
     <div className="modal-success">
       <div className="success-icon">👋</div>
@@ -150,38 +216,60 @@ function LoginForm({ onSwitch, onClose }) {
     </div>
   )
 
+  if (showForgot) return (
+    <div className="modal-form">
+      <div className="modal-badge indigo">Reset Password</div>
+      <h2>Forgot your password?</h2>
+      <p className="modal-sub">Enter your email and we will send you a reset link.</p>
+      {forgotSent ? (
+        <div className="forgot-success">
+          <div style={{fontSize:48,marginBottom:14}}>📧</div>
+          <h3>Check your email!</h3>
+          <p>We sent a password reset link to <strong>{forgotEmail}</strong>. Check your inbox (and spam folder).</p>
+          <button className="btn-primary full" style={{marginTop:20}} onClick={() => { setShowForgot(false); setForgotSent(false) }}>Back to Sign In</button>
+        </div>
+      ) : (
+        <>
+          {error && <div className="modal-error">⚠️ {error}</div>}
+          <label>Email Address</label>
+          <input type="email" placeholder="you@email.com" value={forgotEmail} onChange={e => setForgotEmail(e.target.value)} onKeyDown={e => e.key === 'Enter' && handleForgot()} />
+          <button className="btn-primary full" onClick={handleForgot} disabled={forgotLoading}>
+            {forgotLoading ? '⏳ Sending...' : 'Send Reset Link →'}
+          </button>
+          <p className="modal-switch"><span onClick={() => { setShowForgot(false); setError('') }}>← Back to Sign In</span></p>
+        </>
+      )}
+    </div>
+  )
+
   return (
     <div className="modal-form">
       <div className="modal-badge indigo">Sign In</div>
       <h2>Welcome back</h2>
       <p className="modal-sub">Access your Stavera account</p>
+
+      {/* Google Sign In */}
+      <button className="google-btn" onClick={handleGoogle} disabled={loading}>
+        <svg width="18" height="18" viewBox="0 0 18 18"><path fill="#4285F4" d="M16.51 8H8.98v3h4.3c-.18 1-.74 1.48-1.6 2.04v2.01h2.6a7.8 7.8 0 0 0 2.38-5.88c0-.57-.05-.66-.15-1.17z"/><path fill="#34A853" d="M8.98 17c2.16 0 3.97-.72 5.3-1.94l-2.6-2a4.8 4.8 0 0 1-7.18-2.54H1.83v2.07A8 8 0 0 0 8.98 17z"/><path fill="#FBBC05" d="M4.5 10.52a4.8 4.8 0 0 1 0-3.04V5.41H1.83a8 8 0 0 0 0 7.18l2.67-2.07z"/><path fill="#EA4335" d="M8.98 4.18c1.17 0 2.23.4 3.06 1.2l2.3-2.3A8 8 0 0 0 1.83 5.4L4.5 7.49a4.77 4.77 0 0 1 4.48-3.3z"/></svg>
+        Continue with Google
+      </button>
+
+      <div className="auth-divider"><span>or sign in with email</span></div>
+
       {error && <div className="modal-error">⚠️ {error}</div>}
       <label>Email Address</label>
-      <input
-        type="email"
-        placeholder="you@email.com"
-        value={email}
-        onChange={e => setEmail(e.target.value)}
-        onKeyDown={e => e.key === 'Enter' && handleLogin()}
-      />
+      <input type="email" placeholder="you@email.com" value={email} onChange={e => setEmail(e.target.value)} onKeyDown={e => e.key === 'Enter' && handleLogin()} />
       <label>Password</label>
-      <input
-        type="password"
-        placeholder="Your password"
-        value={password}
-        onChange={e => setPassword(e.target.value)}
-        onKeyDown={e => e.key === 'Enter' && handleLogin()}
-      />
-      <button
-        className="btn-primary full"
-        onClick={handleLogin}
-        disabled={loading}
-      >
+      <input type="password" placeholder="Your password" value={password} onChange={e => setPassword(e.target.value)} onKeyDown={e => e.key === 'Enter' && handleLogin()} />
+
+      <div className="forgot-link-row">
+        <span onClick={() => { setShowForgot(true); setError('') }} className="forgot-link">Forgot password?</span>
+      </div>
+
+      <button className="btn-primary full" onClick={handleLogin} disabled={loading}>
         {loading ? '⏳ Signing in...' : 'Sign In →'}
       </button>
-      <p className="modal-switch">
-        No account? <span onClick={onSwitch}>Register here</span>
-      </p>
+      <p className="modal-switch">No account? <span onClick={onSwitch}>Register here</span></p>
     </div>
   )
 }
@@ -236,6 +324,46 @@ function RegisterForm({ onSwitch, onClose }) {
     </div>
   )
 
+  const handleGoogleRegister = (selectedRole) => {
+    const clientId = import.meta.env.VITE_GOOGLE_CLIENT_ID
+    const API = import.meta.env.VITE_API_URL || 'http://localhost:5000/api'
+    if (!clientId) { setError('Google login not configured yet.'); return }
+    if (!document.getElementById('google-gsi')) {
+      const script = document.createElement('script')
+      script.id = 'google-gsi'
+      script.src = 'https://accounts.google.com/gsi/client'
+      script.onload = () => initGoogleReg(clientId, selectedRole, API)
+      document.body.appendChild(script)
+    } else {
+      initGoogleReg(clientId, selectedRole, API)
+    }
+  }
+
+  const initGoogleReg = (clientId, selectedRole, API) => {
+    window.google?.accounts.id.initialize({
+      client_id: clientId,
+      callback: async (response) => {
+        setLoading(true)
+        try {
+          const res = await fetch(`${API}/auth/google`, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ credential: response.credential, role: selectedRole })
+          })
+          const data = await res.json()
+          if (data.success) {
+            localStorage.setItem('stavera_token', data.token)
+            window.location.href = data.user?.role === 'worker' ? '/worker-dashboard' : '/employer-dashboard'
+          } else {
+            setError(data.message || 'Google registration failed.')
+          }
+        } catch { setError('Google registration failed.') }
+        setLoading(false)
+      }
+    })
+    window.google?.accounts.id.prompt()
+  }
+
   if (!role) return (
     <div className="modal-form">
       <div className="modal-badge coral">Join Stavera</div>
@@ -252,6 +380,17 @@ function RegisterForm({ onSwitch, onClose }) {
           <strong>Worker</strong>
           <p>I am looking for employment</p>
         </div>
+      </div>
+      <div className="auth-divider" style={{margin:'16px 0'}}><span>or register quickly with Google</span></div>
+      <div style={{display:'flex',gap:10}}>
+        <button className="google-btn" style={{flex:1,fontSize:12}} onClick={() => handleGoogleRegister('employer')}>
+          <svg width="16" height="16" viewBox="0 0 18 18"><path fill="#4285F4" d="M16.51 8H8.98v3h4.3c-.18 1-.74 1.48-1.6 2.04v2.01h2.6a7.8 7.8 0 0 0 2.38-5.88c0-.57-.05-.66-.15-1.17z"/><path fill="#34A853" d="M8.98 17c2.16 0 3.97-.72 5.3-1.94l-2.6-2a4.8 4.8 0 0 1-7.18-2.54H1.83v2.07A8 8 0 0 0 8.98 17z"/><path fill="#FBBC05" d="M4.5 10.52a4.8 4.8 0 0 1 0-3.04V5.41H1.83a8 8 0 0 0 0 7.18l2.67-2.07z"/><path fill="#EA4335" d="M8.98 4.18c1.17 0 2.23.4 3.06 1.2l2.3-2.3A8 8 0 0 0 1.83 5.4L4.5 7.49a4.77 4.77 0 0 1 4.48-3.3z"/></svg>
+          Google as Employer
+        </button>
+        <button className="google-btn" style={{flex:1,fontSize:12}} onClick={() => handleGoogleRegister('worker')}>
+          <svg width="16" height="16" viewBox="0 0 18 18"><path fill="#4285F4" d="M16.51 8H8.98v3h4.3c-.18 1-.74 1.48-1.6 2.04v2.01h2.6a7.8 7.8 0 0 0 2.38-5.88c0-.57-.05-.66-.15-1.17z"/><path fill="#34A853" d="M8.98 17c2.16 0 3.97-.72 5.3-1.94l-2.6-2a4.8 4.8 0 0 1-7.18-2.54H1.83v2.07A8 8 0 0 0 8.98 17z"/><path fill="#FBBC05" d="M4.5 10.52a4.8 4.8 0 0 1 0-3.04V5.41H1.83a8 8 0 0 0 0 7.18l2.67-2.07z"/><path fill="#EA4335" d="M8.98 4.18c1.17 0 2.23.4 3.06 1.2l2.3-2.3A8 8 0 0 0 1.83 5.4L4.5 7.49a4.77 4.77 0 0 1 4.48-3.3z"/></svg>
+          Google as Worker
+        </button>
       </div>
       <p className="modal-switch">Have an account? <span onClick={onSwitch}>Sign in</span></p>
     </div>

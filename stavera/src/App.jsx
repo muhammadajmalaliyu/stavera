@@ -14,6 +14,7 @@ import WorkerDashboard from './pages/WorkerDashboard'
 import EmployerDashboard from './pages/EmployerDashboard'
 import Admin from './pages/Admin'
 import { AboutPage, ContactPage, PrivacyPage, BlogPage } from './pages/StaticPages'
+import ResetPassword from './pages/ResetPassword'
 import './App.css'
 
 function DashboardRedirect() {
@@ -47,6 +48,7 @@ function AppLayout() {
         <Route path="/contact" element={<ContactPage />} />
         <Route path="/privacy" element={<PrivacyPage />} />
         <Route path="/blog" element={<BlogPage />} />
+        <Route path="/reset-password/:token" element={<ResetPassword />} />
 
         {/* DASHBOARD REDIRECT */}
         <Route path="/dashboard" element={<ProtectedRoute><DashboardRedirect /></ProtectedRoute>} />

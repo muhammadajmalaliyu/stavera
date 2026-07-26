@@ -181,3 +181,35 @@
   .nav-user { gap: 6px; }
   .logout-btn { display: none; }
 }
+
+/* Google button */
+.google-btn {
+  width: 100%; display: flex; align-items: center; justify-content: center;
+  gap: 10px; padding: 11px 16px; background: white;
+  border: 2px solid var(--gray-200); border-radius: 10px;
+  font-family: var(--font); font-size: 14px; font-weight: 600;
+  color: var(--black); cursor: pointer; transition: all 0.2s; margin-bottom: 4px;
+}
+.google-btn:hover:not(:disabled) { border-color: #4285F4; background: #F8F9FF; }
+.google-btn:disabled { opacity: 0.6; cursor: not-allowed; }
+
+/* Divider */
+.auth-divider {
+  display: flex; align-items: center; gap: 12px;
+  margin: 16px 0; color: var(--gray-400); font-size: 12px;
+}
+.auth-divider::before, .auth-divider::after {
+  content: ''; flex: 1; height: 1px; background: var(--gray-200);
+}
+
+/* Forgot password */
+.forgot-link-row { text-align: right; margin: 6px 0 2px; }
+.forgot-link {
+  font-size: 13px; color: var(--indigo); font-weight: 600;
+  cursor: pointer; text-decoration: none;
+}
+.forgot-link:hover { text-decoration: underline; }
+
+.forgot-success { text-align: center; padding: 10px 0; }
+.forgot-success h3 { font-size: 20px; font-weight: 800; margin-bottom: 8px; }
+.forgot-success p { font-size: 14px; color: var(--gray-600); line-height: 1.6; }
