@@ -59,7 +59,7 @@ export default function Home() {
     setChatMessages(newMessages)
     setChatLoading(true)
     try {
-      const API = import.meta.env.VITE_API_URL || 'http://localhost:5000/api'
+      const API_URL = import.meta.env.VITE_API_URL || 'http://localhost:5000/api'
       const res = await fetch(`${API}/vera/chat`, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
