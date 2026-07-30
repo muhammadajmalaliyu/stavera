@@ -233,7 +233,7 @@ export default function Home() {
           {homeWorkers.map(w => (
             <div key={w._id} className="worker-card">
               <div className="wc-header">
-                <div className="wc-av" style={{background:getColor(w.fullName)}}>{getInitials(w.fullName)}</div>
+                <div className="wc-av" style={{background: "#fff"}}>{getInitials(w.fullName)}</div>
                 <div className={w.ninVerified ? 'verified-badge' : 'pending-badge'}>
                   {w.ninVerified ? '✓ Verified' : '⏳ Pending'}
                 </div>
