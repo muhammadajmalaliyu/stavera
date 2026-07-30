@@ -36,7 +36,7 @@ export default function Home() {
   const [chatInput, setChatInput] = useState('')
   const [chatLoading, setChatLoading] = useState(false)
   const chatEndRef = useRef(null)
-  const [homeWorkers, setHomeWorkers] = useState(FALLBACK_WORKERS)
+  const [homeWorkers, setHomeWorkers] = useState(WORKERS)
 
   useEffect(() => {
     fetch(`${API_URL}/workers?limit=6`)
