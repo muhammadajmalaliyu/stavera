@@ -1,6 +1,9 @@
 import { useState, useRef, useEffect } from 'react'
 import { Link } from 'react-router-dom'
+import axios from 'axios'
 import './Home.css'
+
+const API_URL = import.meta.env.VITE_API_URL
 
 const WORKERS = [
   { name:'Fatima Abubakar', role:'Nanny / Babysitter', loc:'Lagos', rate:'₦35,000/mo', rating:4.9, reviews:47, initials:'FA', color:'#4F46E5', skills:['Childcare','First Aid','Cooking'] },
