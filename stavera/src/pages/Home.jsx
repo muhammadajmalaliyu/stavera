@@ -5,13 +5,13 @@ import './Home.css'
 
 const API_URL = import.meta.env.VITE_API_URL
 
-const WORKERS = [
-  { name:'Fatima Abubakar', role:'Nanny / Babysitter', loc:'Lagos', rate:'₦35,000/mo', rating:4.9, reviews:47, initials:'FA', color:'#4F46E5', skills:['Childcare','First Aid','Cooking'] },
-  { name:'Amaka Taiwo', role:'Cook & Housekeeper', loc:'Port Harcourt', rate:'₦28,000/mo', rating:4.7, reviews:31, initials:'AT', color:'#FF4D4D', skills:['Local Cuisine','Hygiene','Cleaning'] },
-  { name:'Chukwuemeka Obi', role:'Driver & Errand', loc:'Abuja', rate:'₦45,000/mo', rating:4.8, reviews:62, initials:'CO', color:'#10B981', skills:['Licensed','Security','Errands'] },
-  { name:'Hauwa Bello', role:'Elderly Caregiver', loc:'Kano', rate:'₦32,000/mo', rating:4.9, reviews:28, initials:'HB', color:'#FFD23F', skills:['Medical Aid','Patience','Hausa'] },
-  { name:'Ngozi Eze', role:'Office Cleaner', loc:'Lagos', rate:'₦25,000/mo', rating:4.8, reviews:54, initials:'NE', color:'#8B5CF6', skills:['Deep Clean','Laundry','Corporate'] },
-  { name:'Tunde Adeyemi', role:'Gardener & Handyman', loc:'Ibadan', rate:'₦22,000/mo', rating:4.6, reviews:19, initials:'TA', color:'#F59E0B', skills:['Garden Design','Plumbing','Tiling'] },
+const FALLBACK_WORKERS = [
+  { name:'Fatima Abubakar', role:'Nanny / Babysitter', loc:'Lagos', rate:'₦75,000/mo', rating:4.9, reviews:47, initials:'FA', color:'#4F46E5', skills:['Childcare','First Aid','Cooking'] },
+  { name:'Amaka Taiwo', role:'Cook & Housekeeper', loc:'Port Harcourt', rate:'₦50,000/mo', rating:4.7, reviews:31, initials:'AT', color:'#FF4D4D', skills:['Local Cuisine','Hygiene','Cleaning'] },
+  { name:'Chukwuemeka Obi', role:'Driver & Errand', loc:'Abuja', rate:'₦100,000/mo', rating:4.8, reviews:62, initials:'CO', color:'#10B981', skills:['Licensed','Security','Errands'] },
+  { name:'Hauwa Bello', role:'Elderly Caregiver', loc:'Kano', rate:'₦75,000/mo', rating:4.9, reviews:28, initials:'HB', color:'#FFD23F', skills:['Medical Aid','Patience','Hausa'] },
+  { name:'Ngozi Eze', role:'Office Cleaner', loc:'Lagos', rate:'₦50,000/mo', rating:4.8, reviews:54, initials:'NE', color:'#8B5CF6', skills:['Deep Clean','Laundry','Corporate'] },
+  { name:'Tunde Adeyemi', role:'Gardener & Handyman', loc:'Ibadan', rate:'₦50,000/mo', rating:4.6, reviews:19, initials:'TA', color:'#F59E0B', skills:['Garden Design','Plumbing','Tiling'] },
 ]
 
 const STATS = [
@@ -39,7 +39,7 @@ export default function Home() {
   const [chatInput, setChatInput] = useState('')
   const [chatLoading, setChatLoading] = useState(false)
   const chatEndRef = useRef(null)
-  const [homeWorkers, setHomeWorkers] = useState(WORKERS)
+  const [homeWorkers, setHomeWorkers] = useState(FALLBACK_WORKERS)
 
   useEffect(() => {
     fetch(`${API_URL}/workers?limit=6`)
