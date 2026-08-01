@@ -1,6 +1,5 @@
 import { useState, useRef, useEffect } from 'react'
 import { Link } from 'react-router-dom'
-import axios from 'axios'
 import './Home.css'
 
 const API_URL = import.meta.env.VITE_API_URL || 'http://localhost:5000/api'
@@ -62,7 +61,6 @@ export default function Home() {
     setChatMessages(newMessages)
     setChatLoading(true)
     try {
-      const API_URL = import.meta.env.VITE_API_URL || 'http://localhost:5000/api'
       const res = await fetch(`${API_URL}/vera/chat`, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
