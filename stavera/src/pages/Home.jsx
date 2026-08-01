@@ -3,7 +3,7 @@ import { Link } from 'react-router-dom'
 import axios from 'axios'
 import './Home.css'
 
-const API_URL = import.meta.env.VITE_API_URL
+const API_URL = import.meta.env.VITE_API_URL || 'http://localhost:5000/api'
 
 const FALLBACK_WORKERS = [
   { name:'Fatima Abubakar', role:'Nanny / Babysitter', loc:'Lagos', rate:'₦75,000/mo', rating:4.9, reviews:47, initials:'FA', color:'#4F46E5', skills:['Childcare','First Aid','Cooking'] },
@@ -63,7 +63,7 @@ export default function Home() {
     setChatLoading(true)
     try {
       const API_URL = import.meta.env.VITE_API_URL || 'http://localhost:5000/api'
-      const res = await fetch(`${API}/vera/chat`, {
+      const res = await fetch(`${API_URL}/vera/chat`, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
