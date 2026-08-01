@@ -113,7 +113,7 @@ export default function Home() {
           </div>
           <div className="hero-trust">
             <div className="trust-avatars">
-              {WORKERS.slice(0,4).map(w => (
+              {FALLBACK_WORKERS.slice(0,4).map(w => (
                 <div key={w.name} className="trust-av" style={{background:w.color}}>{w.initials}</div>
               ))}
               <div className="trust-av-count">+4.2k</div>
@@ -131,7 +131,7 @@ export default function Home() {
               {['Childcare','First Aid','Cooking'].map(s => <span key={s}>{s}</span>)}
             </div>
             <div className="card-footer">
-              <span className="card-rate">₦35,000<small>/mo</small></span>
+              <span className="card-rate">₦75,000<small>/mo</small></span>
               <span className="card-stars">★★★★★ 4.9</span>
             </div>
           </div>
